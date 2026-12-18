@@ -1,0 +1,53 @@
+name: build
+on: [pull_request, push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - run: chmod +x ./gradlew
+      - run: ./gradlew build --console=plain
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Past the Border jar
+          path: build/libs/
+
+  # Plays the game on a virtual screen and flies a player through both walls.
+  fly-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: Install a virtual display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
+      - name: Fly through the border
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          chmod +x gradlew
+          mkdir -p build/run/clientGameTest
+          echo 'preferredGraphicsBackend:"opengl"' > build/run/clientGameTest/options.txt
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --console=plain 2>&1 | tee test.log
+          grep -q 'BORDER-TEST PASSED' test.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Test screenshots and log
+          path: |
+            build/run/clientGameTest/screenshots/
+            build/run/clientGameTest/logs/
+            build/run/clientGameTest/crash-reports/
+            test.log
