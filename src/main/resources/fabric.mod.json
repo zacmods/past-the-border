@@ -1,8 +1,8 @@
 {
 	"schemaVersion": 1,
-	"id": "pasttheborder",
+	"id": "beyondtheborder",
 	"version": "${version}",
-	"name": "Past the Border",
+	"name": "Beyond the Border",
 	"description": "Removes the world border and the invisible wall hidden just behind it, opening up about 3.5 million more blocks in every direction.",
 	"authors": [
 		"ZacMods"
@@ -10,7 +10,7 @@
 	"license": "MIT",
 	"environment": "*",
 	"mixins": [
-		"pasttheborder.mixins.json"
+		"beyondtheborder.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.20.0",

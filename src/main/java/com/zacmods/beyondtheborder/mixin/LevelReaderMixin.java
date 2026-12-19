@@ -1,4 +1,4 @@
-package com.zacmods.pasttheborder.mixin;
+package com.zacmods.beyondtheborder.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;

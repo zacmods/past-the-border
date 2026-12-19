@@ -1,6 +1,6 @@
-package com.zacmods.pasttheborder.mixin;
+package com.zacmods.beyondtheborder.mixin;
 
-import com.zacmods.pasttheborder.Limits;
+import com.zacmods.beyondtheborder.Limits;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,7 +21,7 @@ public abstract class MinecraftServerMixin {
 					target = "Lnet/minecraft/world/level/border/WorldBorder;setAbsoluteMaxSize(I)V"
 			)
 	)
-	private int pasttheborder$raiseCap(int maxSize) {
+	private int beyondtheborder$raiseCap(int maxSize) {
 		return maxSize >= Limits.VANILLA_EDGE ? Limits.EDGE : maxSize;
 	}
 }

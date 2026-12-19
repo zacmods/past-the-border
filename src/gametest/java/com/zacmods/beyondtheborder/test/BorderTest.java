@@ -1,6 +1,6 @@
-package com.zacmods.pasttheborder.test;
+package com.zacmods.beyondtheborder.test;
 
-import com.zacmods.pasttheborder.Limits;
+import com.zacmods.beyondtheborder.Limits;
 
 import org.spongepowered.asm.mixin.MixinEnvironment;
 

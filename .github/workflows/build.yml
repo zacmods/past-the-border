@@ -15,7 +15,7 @@ jobs:
       - run: ./gradlew build --console=plain
       - uses: actions/upload-artifact@v7
         with:
-          name: Past the Border jar
+          name: Beyond the Border jar
           path: build/libs/
 
   # Plays the game on a virtual screen and flies a player through both walls.

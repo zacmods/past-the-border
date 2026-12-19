@@ -1,4 +1,4 @@
-package com.zacmods.pasttheborder;
+package com.zacmods.beyondtheborder;
 
 import net.minecraft.world.level.border.WorldBorder;
 

@@ -6,7 +6,7 @@ plugins {
 fabricApi {
 	configureTests {
 		createSourceSet = true
-		modId = "pasttheborder-test"
+		modId = "beyondtheborder-test"
 		enableGameTests = false
 		enableClientGameTests = true
 		eula = true

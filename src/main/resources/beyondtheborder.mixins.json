@@ -1,6 +1,6 @@
 {
 	"required": true,
-	"package": "com.zacmods.pasttheborder.mixin",
+	"package": "com.zacmods.beyondtheborder.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"ChunkPosMixin",

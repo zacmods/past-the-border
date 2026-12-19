@@ -1,7 +1,7 @@
-package com.zacmods.pasttheborder.mixin;
+package com.zacmods.beyondtheborder.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.zacmods.pasttheborder.Limits;
+import com.zacmods.beyondtheborder.Limits;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -17,17 +17,17 @@ import net.minecraft.world.entity.player.Player;
 @Mixin(Player.class)
 public abstract class PlayerMixin {
 	@ModifyExpressionValue(method = "tick", at = @At(value = "CONSTANT", args = "doubleValue=2.9999999E7"))
-	private double pasttheborder$moveWallPositive(double limit) {
-		return this.pasttheborder$isOpen() ? Limits.PLAYER_WALL : limit;
+	private double beyondtheborder$moveWallPositive(double limit) {
+		return this.beyondtheborder$isOpen() ? Limits.PLAYER_WALL : limit;
 	}
 
 	@ModifyExpressionValue(method = "tick", at = @At(value = "CONSTANT", args = "doubleValue=-2.9999999E7"))
-	private double pasttheborder$moveWallNegative(double limit) {
-		return this.pasttheborder$isOpen() ? -Limits.PLAYER_WALL : limit;
+	private double beyondtheborder$moveWallNegative(double limit) {
+		return this.beyondtheborder$isOpen() ? -Limits.PLAYER_WALL : limit;
 	}
 
 	@Unique
-	private boolean pasttheborder$isOpen() {
+	private boolean beyondtheborder$isOpen() {
 		return Limits.isOpen(((Player) (Object) this).level().getWorldBorder());
 	}
 }

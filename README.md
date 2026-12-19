@@ -1,4 +1,4 @@
-# Past the Border
+# Beyond the Border
 
 By **ZacMods**. A Fabric mod for Minecraft Java Edition 26.4.
 

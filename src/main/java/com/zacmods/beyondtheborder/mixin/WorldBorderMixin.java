@@ -1,6 +1,6 @@
-package com.zacmods.pasttheborder.mixin;
+package com.zacmods.beyondtheborder.mixin;
 
-import com.zacmods.pasttheborder.Limits;
+import com.zacmods.beyondtheborder.Limits;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -30,7 +30,7 @@ public abstract class WorldBorderMixin {
 	public abstract void setSize(double size);
 
 	@Inject(method = "setAbsoluteMaxSize(I)V", at = @At("TAIL"))
-	private void pasttheborder$openExistingBorder(int maxSize, CallbackInfo ci) {
+	private void beyondtheborder$openExistingBorder(int maxSize, CallbackInfo ci) {
 		double size = this.getSize();
 
 		// A border that is currently shrinking has a smaller target and must be left alone.
@@ -43,12 +43,12 @@ public abstract class WorldBorderMixin {
 	}
 
 	@ModifyVariable(method = "setSize(D)V", at = @At("HEAD"), argsOnly = true)
-	private double pasttheborder$openOnSet(double size) {
+	private double beyondtheborder$openOnSet(double size) {
 		return this.absoluteMaxSize > Limits.VANILLA_EDGE ? Limits.openSize(size) : size;
 	}
 
 	@ModifyVariable(method = "lerpSizeBetween(DDJJ)V", at = @At("HEAD"), argsOnly = true, ordinal = 1)
-	private double pasttheborder$openOnGrow(double to) {
+	private double beyondtheborder$openOnGrow(double to) {
 		return this.absoluteMaxSize > Limits.VANILLA_EDGE ? Limits.openSize(to) : to;
 	}
 }
