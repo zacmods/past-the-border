@@ -8,6 +8,7 @@
 		"ZacMods"
 	],
 	"license": "MIT",
+	"icon": "assets/pasttheborder/icon.png",
 	"environment": "*",
 	"mixins": [
 		"pasttheborder.mixins.json"
