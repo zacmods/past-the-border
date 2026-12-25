@@ -27,6 +27,9 @@ fabricApi {
 	}
 }
 
+// Fabric API's test helpers changed in 26.2, so the test has one small file per style.
+sourceSets.gametest.java.srcDir "src/gametest-${project.fabric_gametest_style}/java"
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"

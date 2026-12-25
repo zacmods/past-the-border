@@ -12,9 +12,7 @@ import net.minecraft.world.level.border.WorldBorder;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
@@ -30,7 +28,7 @@ public class BorderTest implements FabricClientGameTest {
 				.create()) {
 			save = world.getWorldSave();
 			TestServerContext server = world.getServer();
-			TestServerConnection connection = world.getConnection();
+			Chunks connection = Compat.chunks(world);
 			connection.waitForChunksRender();
 
 			// Applies every mixin now, so one that doesn't match the game fails here by name.
@@ -56,17 +54,17 @@ public class BorderTest implements FabricClientGameTest {
 
 			// A border someone sets on purpose still works, and setting it back to full opens it again.
 			server.runCommand("worldborder set 100");
-			double small = server.computeOnServer(_ -> connection.getServerLevel().getWorldBorder().getSize());
+			double small = server.computeOnServer(s -> s.overworld().getWorldBorder().getSize());
 			check(small == 100, "Expected a 100 block border, but it was " + small);
 			server.runCommand("worldborder set 59999968");
-			checkOpen(server.computeOnServer(_ -> connection.getServerLevel().getWorldBorder()));
+			checkOpen(server.computeOnServer(s -> s.overworld().getWorldBorder()));
 
 			placeBlock(context, server, connection, 31_000_000, 0);
 		}
 
 		// Leaving and rejoining must not pull the player back to 30,000,000.
 		try (TestSingleplayerContext world = save.open()) {
-			world.getConnection().waitForChunksRender();
+			Compat.chunks(world).waitForChunksRender();
 			double x = context.computeOnClient(client -> client.player.getX());
 			check(x > 30_999_900, "Rejoining moved the player to " + x);
 			checkOpen(context.computeOnClient(client -> client.level.getWorldBorder()));
@@ -74,7 +72,7 @@ public class BorderTest implements FabricClientGameTest {
 
 		// Dedicated servers read their limit from server.properties instead.
 		try (TestDedicatedServerContext server = context.worldBuilder().createServer();
-				TestDedicatedServerConnection connection = server.connect()) {
+				Chunks connection = Compat.connect(server)) {
 			connection.waitForChunksRender();
 			checkOpen(context.computeOnClient(client -> client.level.getWorldBorder()));
 			server.runCommand("gamemode creative @a");
@@ -85,7 +83,7 @@ public class BorderTest implements FabricClientGameTest {
 	}
 
 	private static void flyThrough(ClientGameTestContext context, TestServerContext server,
-			TestServerConnection connection, String name, int dirX, int dirZ, int yaw) {
+			Chunks connection, String name, int dirX, int dirZ, int yaw) {
 		teleport(context, server, connection, dirX * 29_999_960, dirZ * 29_999_960, yaw);
 		fly(context);
 		context.getInput().holdKey(options -> options.keyUp);
@@ -100,13 +98,13 @@ public class BorderTest implements FabricClientGameTest {
 
 		// The server has to agree, otherwise the player is only past the wall on their own screen.
 		context.waitTicks(20);
-		double onServer = server.computeOnServer(_ -> distance(connection.getServerPlayer(), dirX, dirZ));
+		double onServer = server.computeOnServer(s -> distance(s.getPlayerList().getPlayers().getFirst(), dirX, dirZ));
 		check(onServer > 30_000_030, name + ": the server thinks the player is at " + onServer);
 		context.takeScreenshot("past_" + name);
 	}
 
 	private static void placeBlock(ClientGameTestContext context, TestServerContext server,
-			TestServerConnection connection, int x, int z) {
+			Chunks connection, int x, int z) {
 		teleport(context, server, connection, x, z, 0);
 		BlockPos pos = new BlockPos(x + 3, 151, z + 3);
 		server.runCommand("setblock %d %d %d minecraft:gold_block".formatted(pos.getX(), pos.getY(), pos.getZ()));
@@ -114,7 +112,7 @@ public class BorderTest implements FabricClientGameTest {
 	}
 
 	private static void teleport(ClientGameTestContext context, TestServerContext server,
-			TestServerConnection connection, int x, int z, int yaw) {
+			Chunks connection, int x, int z, int yaw) {
 		// Vanilla's /tp refuses anything past 30,000,000.
 		server.runCommand("tp @a %d.5 150 %d.5 %d 0".formatted(x, z, yaw));
 		context.waitFor(client -> Math.abs(client.player.getX() - x) < 2 && Math.abs(client.player.getZ() - z) < 2);

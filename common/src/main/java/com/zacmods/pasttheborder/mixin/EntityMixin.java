@@ -13,9 +13,13 @@ import net.minecraft.world.entity.Entity;
 /** Lets teleports, vehicles and saved entities keep positions past 30,000,000. */
 @Mixin(Entity.class)
 public abstract class EntityMixin {
+	// 26.4 clamps with Math.clamp, 26.1 to 26.3 with Mth.clamp.
 	@WrapOperation(
 			method = "absSnapTo(DDD)V",
-			at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(DDD)D")
+			at = {
+					@At(value = "INVOKE", target = "Ljava/lang/Math;clamp(DDD)D"),
+					@At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(DDD)D")
+			}
 	)
 	private double pasttheborder$widenSnap(double value, double min, double max, Operation<Double> original) {
 		return original.call(value, (double) -Limits.WALL, (double) Limits.WALL);
