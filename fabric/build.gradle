@@ -2,6 +2,18 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
+apply from: '../gradle/versions.gradle'
+
+base {
+	archivesName = 'past-the-border-fabric'
+}
+
+// The mod's code is shared with the NeoForge and Forge builds.
+sourceSets.main {
+	java.srcDir '../common/src/main/java'
+	resources.srcDir '../common/src/main/resources'
+}
+
 // Adds the "gametest" source set. Nothing in it ends up in the released jar.
 fabricApi {
 	configureTests {
@@ -17,23 +29,28 @@ fabricApi {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
 
 	// Only used by the automatic test. The mod itself does not need Fabric API.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	def props = [
+			version               : project.version,
+			fabric_loader_min     : project.fabric_loader_min,
+			fabric_minecraft_range: project.fabric_minecraft_range,
+	]
+	inputs.properties props
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand props
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
+	it.options.encoding = 'UTF-8'
 }
 
 java {
@@ -44,10 +61,7 @@ java {
 }
 
 jar {
-	def projectName = project.name
-	inputs.property "projectName", projectName
-
-	from("LICENSE") {
-		rename { "${it}_$projectName"}
+	from("../LICENSE") {
+		rename { "${it}_past-the-border" }
 	}
 }

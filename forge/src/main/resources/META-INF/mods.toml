@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[0,)"
+license="MIT"
+
+[[mods]]
+modId="pasttheborder"
+version="${version}"
+displayName="Past the Border"
+logoFile="assets/pasttheborder/icon.png"
+authors="ZacMods"
+description='''
+Removes the world border and the invisible wall hidden just behind it, opening up about 3.5 million more blocks in every direction.
+'''
+
+[[dependencies.pasttheborder]]
+    modId="forge"
+    mandatory=true
+    versionRange="[${forge_min},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.pasttheborder]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${forge_minecraft_range}"
+    ordering="NONE"
+    side="BOTH"

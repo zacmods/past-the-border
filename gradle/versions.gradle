@@ -1,0 +1,23 @@
+// Shared by the Fabric, NeoForge and Forge builds. Reads mod.properties and the
+// file in versions/ for the Minecraft version picked with -Pmc=26.3 (default in mod.properties).
+
+def readProperties = { String path ->
+	def props = new Properties()
+	project.file(path).withInputStream { props.load(it) }
+	return props
+}
+
+def mod = readProperties('../mod.properties')
+def mc = project.providers.gradleProperty('mc').getOrElse(mod.getProperty('default_mc'))
+def versionFile = project.file("../versions/${mc}.properties")
+
+if (!versionFile.exists()) {
+	throw new GradleException("No versions/${mc}.properties. Pick one of: " + project.file('../versions').list().sort().join(', '))
+}
+
+mod.each { key, value -> project.ext.set(key, value) }
+readProperties(versionFile.path).each { key, value -> project.ext.set(key, value) }
+project.ext.set('mc', mc)
+
+project.version = "${mod.getProperty('mod_version')}+${mc}"
+project.group = 'com.zacmods'

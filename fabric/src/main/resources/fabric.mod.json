@@ -14,8 +14,8 @@
 		"pasttheborder.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.20.0",
-		"minecraft": "~26.4",
+		"fabricloader": ">=${fabric_loader_min}",
+		"minecraft": "${fabric_minecraft_range}",
 		"java": ">=25"
 	},
 	"conflicts": {

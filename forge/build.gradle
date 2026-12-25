@@ -1,0 +1,77 @@
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '[7.0.29,8)'
+}
+
+apply from: '../gradle/versions.gradle'
+
+base {
+	archivesName = 'past-the-border-forge'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// The mod's code is shared with the Fabric and NeoForge builds. The self-test is only
+// used by the GitHub workflow and is left out of the jar below.
+sourceSets.main {
+	java.srcDir '../common/src/main/java'
+	java.srcDir '../common/src/selftest/java'
+	java.srcDir 'src/selftest/java'
+	resources.srcDir '../common/src/main/resources'
+}
+
+minecraft {
+	runs {
+		configureEach {
+			workingDir = layout.projectDirectory.dir('run')
+			// Outside a jar, Mixin can't read the config name from the manifest.
+			args '--mixin.config=pasttheborder.mixins.json'
+		}
+
+		// The GitHub workflow runs this with PASTTHEBORDER_SELFTEST=true.
+		register('server') {
+			args '--nogui'
+		}
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
+}
+
+processResources {
+	def props = [
+			version              : project.version,
+			forge_min            : project.forge_min,
+			forge_minecraft_range: project.forge_minecraft_range,
+	]
+	inputs.properties props
+
+	filesMatching("META-INF/mods.toml") {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+}
+
+jar {
+	exclude 'com/zacmods/pasttheborder/selftest/**'
+
+	manifest {
+		// Forge finds the mixins through this line.
+		attributes['MixinConfigs'] = 'pasttheborder.mixins.json'
+	}
+
+	from("../LICENSE") {
+		rename { "${it}_past-the-border" }
+	}
+}

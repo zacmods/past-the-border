@@ -2,8 +2,16 @@ name: build
 on: [pull_request, push, workflow_dispatch]
 
 jobs:
+  # One job per loader and Minecraft version. Each builds its jar, then tests it in the real game.
   build:
+    name: ${{ matrix.loader }} ${{ matrix.mc }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['26.1', '26.2', '26.3', '26.4']
+        loader: [fabric, neoforge, forge]
     steps:
       - uses: actions/checkout@v6
       - uses: gradle/actions/wrapper-validation@v6
@@ -11,43 +19,72 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
-      - run: ./gradlew build --console=plain
+
+      - name: Build
+        run: ./gradlew -p ${{ matrix.loader }} build -Pmc=${{ matrix.mc }} --console=plain
+
       - uses: actions/upload-artifact@v7
         with:
-          name: Past the Border jar
-          path: build/libs/
+          name: jar-${{ matrix.loader }}-${{ matrix.mc }}
+          path: |
+            ${{ matrix.loader }}/build/libs/past-the-border-*.jar
+            !${{ matrix.loader }}/build/libs/*-sources.jar
 
-  # Plays the game on a virtual screen and flies a player through both walls.
-  fly-test:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with:
-          java-version: '25'
-          distribution: 'microsoft'
+      # Fabric: plays the game on a virtual screen and flies a player through both walls.
       - name: Install a virtual display
+        if: matrix.loader == 'fabric'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
       - name: Fly through the border
+        if: matrix.loader == 'fabric'
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
-          chmod +x gradlew
-          mkdir -p build/run/clientGameTest
-          echo 'preferredGraphicsBackend:"opengl"' > build/run/clientGameTest/options.txt
+          mkdir -p fabric/build/run/clientGameTest
+          echo 'preferredGraphicsBackend:"opengl"' > fabric/build/run/clientGameTest/options.txt
           set -o pipefail
-          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --console=plain 2>&1 | tee test.log
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -p fabric runClientGameTest -Pmc=${{ matrix.mc }} --console=plain 2>&1 | tee test.log
           grep -q 'BORDER-TEST PASSED' test.log
+
+      # NeoForge and Forge: starts a dedicated server and checks every change the mod makes.
+      - name: Test on a server
+        if: matrix.loader != 'fabric'
+        env:
+          PASTTHEBORDER_SELFTEST: 'true'
+        run: |
+          mkdir -p ${{ matrix.loader }}/run
+          echo 'eula=true' > ${{ matrix.loader }}/run/eula.txt
+          set -o pipefail
+          timeout 1500 ./gradlew -p ${{ matrix.loader }} runServer -Pmc=${{ matrix.mc }} --console=plain 2>&1 | tee test.log || true
+          if grep -q 'PTB-SELFTEST FAILED' test.log || ! grep -q 'PTB-SELFTEST PASSED' test.log; then
+            echo "::error::Self-test did not pass on ${{ matrix.loader }} ${{ matrix.mc }}"
+            grep -E 'PTB-SELFTEST|Mixin|mixin|ERROR|Exception' test.log | head -80
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: Test screenshots and log
+          name: test-log-${{ matrix.loader }}-${{ matrix.mc }}
           path: |
-            build/run/clientGameTest/screenshots/
-            build/run/clientGameTest/logs/
-            build/run/clientGameTest/crash-reports/
             test.log
+            fabric/build/run/clientGameTest/screenshots/
+            fabric/build/run/clientGameTest/logs/
+            fabric/build/run/clientGameTest/crash-reports/
+            ${{ matrix.loader }}/run/logs/
+            ${{ matrix.loader }}/run/crash-reports/
+          if-no-files-found: ignore
+
+  # Puts all 12 jars in one download.
+  all-jars:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/upload-artifact/merge@v7
+        with:
+          name: Past the Border jars
+          pattern: jar-*

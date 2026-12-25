@@ -9,5 +9,5 @@ pluginManagement {
 	}
 }
 
-// Should match your modid
-rootProject.name = 'past-the-border'
+
+rootProject.name = 'past-the-border-fabric'
